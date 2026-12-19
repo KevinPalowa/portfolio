@@ -1,6 +1,12 @@
 import { ThemeProvider } from "next-themes";
 import { AppProps } from "next/app";
-import { IBM_Plex_Mono, Pixelify_Sans, Space_Grotesk } from "next/font/google";
+import {
+  Bricolage_Grotesque,
+  IBM_Plex_Mono,
+  Instrument_Sans,
+  Pixelify_Sans,
+  Space_Grotesk,
+} from "next/font/google";
 import "../styles/globals.css";
 import "../styles/codeHighlighting.css";
 
@@ -25,6 +31,18 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+
+const instrument = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument",
+  display: "swap",
+});
+
 function MyApp({ Component, pageProps }: AppProps) {
   return (
     <ThemeProvider
@@ -35,7 +53,7 @@ function MyApp({ Component, pageProps }: AppProps) {
       storageKey="kp-theme"
     >
       <div
-        className={`${spaceGrotesk.variable} ${pixelifySans.variable} ${plexMono.variable}`}
+        className={`${spaceGrotesk.variable} ${pixelifySans.variable} ${plexMono.variable} ${bricolage.variable} ${instrument.variable}`}
       >
         <Component {...pageProps} />
       </div>

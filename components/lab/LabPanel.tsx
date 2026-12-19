@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { defaultPanel, type LabEntry } from "../../data/lab-content";
 import styles from "./HomeLab.module.css";
 
@@ -74,6 +75,9 @@ export default function LabPanel({ entry }: LabPanelProps) {
       </div>
       <div className={styles.hint}>
         Kevin Palowa · Home Lab · not a CV, a place.
+        <Link className={styles.hintLink} href="/journey">
+          Follow a request instead
+        </Link>
       </div>
     </aside>
   );

@@ -679,6 +679,27 @@
   border-top: 1px dashed #b9a98c;
 }
 
+.hintLink {
+  display: block;
+  width: fit-content;
+  margin-top: 6px;
+  color: var(--lab-ink);
+  font-size: 12px;
+  text-decoration: underline;
+  text-decoration-color: var(--lab-coral);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+.hintLink:hover {
+  color: var(--lab-coral);
+}
+
+.hintLink:focus-visible {
+  outline: 3px solid var(--lab-coral);
+  outline-offset: 3px;
+}
+
 @media (max-width: 900px) {
   .section {
     grid-template-columns: 1fr;

@@ -13,6 +13,21 @@
   --lab-mint: #7cf2b0;
   --lab-amber: #f2c230;
   --lab-paper: #f2eee2;
+  --jr-paper: #f2eee2;
+  --jr-surface: #fbf8ef;
+  --jr-ink: #1b1a17;
+  --jr-cobalt: #2b4cf2;
+  --jr-coral: #f0642d;
+  --jr-coral-ink: #b8431c;
+  --jr-amber: #f2c230;
+  --jr-teal: #178f7b;
+  --jr-teal-ink: #0f6b5c;
+  --jr-pink: #e0537b;
+  --jr-ochre: #b07a00;
+  --jr-sand: #e7e0cc;
+  --jr-text-muted: #4a463f;
+  --jr-body: #2f2c27;
+  --jr-muted: #6e6553;
 }
 
 body {
