@@ -54,7 +54,7 @@ export const aboutContent: AboutContent = {
   ],
   quickFacts: [
     { label: "Location", value: "Jagakarsa, Jakarta" },
-    { label: "Experience", value: "Merkle Innovation, Maven Digital Asia" },
+    { label: "Experience", value: "Cloud operations, telecommunications sector; digital agency frontend" },
     { label: "Focus", value: "Responsive, high-performance web apps" },
   ],
 };
@@ -93,19 +93,19 @@ export const skillCategories: SkillCategory[] = [
 
 export const experienceTimeline: ExperienceItem[] = [
   {
-    role: "Frontend Developer",
-    company: "Merkle Innovation — Jakarta Barat",
+    role: "Cloud Support Engineer (L2)",
+    company: "Cloud operations · telecommunications sector",
     period: "Jul 2023 — Present",
     summary:
-      "Delivering client-facing web interfaces with React/Next.js for enterprise projects.",
+      "Supporting cloud platform operations for enterprise workloads in the telecommunications sector.",
     achievements: [
-      "Converted Figma screens into accessible, reusable components.",
-      "Integrated frontend modules with backend APIs and shipped on schedule.",
+      "Handled L2 cloud support across managed Kubernetes, networking, and storage services.",
+      "Executed change requests and prepared incident evidence using monitoring and log tools.",
     ],
   },
   {
     role: "Frontend Developer",
-    company: "Maven Digital Asia — Jakarta Barat",
+    company: "Digital agency · Jakarta",
     period: "Nov 2022 — May 2023",
     summary: "Supported the agency team by developing client web applications.",
     achievements: [

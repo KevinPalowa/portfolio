@@ -1,25 +1,36 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --lab-wall: #e7dec7;
+  --lab-floor: #8a6547;
+  --lab-ink: #1b1a17;
+  --lab-cream: #f7f1e1;
+  --lab-coral: #f0642d;
+  --lab-teal: #2f7a5c;
+  --lab-wood: #a9784f;
+  --lab-mint: #7cf2b0;
+  --lab-amber: #f2c230;
+  --lab-paper: #f2eee2;
+}
+
 body {
-  font-family: "Space Grotesk", ui-sans-serif, system-ui, -apple-system,
-    BlinkMacSystemFont;
-  background-color: #f8fafc;
-  color: #0f172a;
-  transition: background-color 250ms ease, color 250ms ease;
+  font-family: var(--font-space-grotesk), ui-sans-serif, system-ui,
+    -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--lab-wall);
+  color: var(--lab-ink);
 }
 
 #__next {
   min-height: 100vh;
 }
 
-html.dark body {
-  background-color: #020617;
-  color: #f8fafc;
-}
-
 a {
   transition: color 150ms ease;
+}
+
+::selection {
+  background: var(--lab-amber);
+  color: var(--lab-ink);
 }
