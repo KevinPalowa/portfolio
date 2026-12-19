@@ -5,8 +5,10 @@ A small retro desktop that doubles as Kevin Palowa's portfolio. Built with Next.
 ## Features
 
 - Menubar with File, View, and Help menus (outside click and Escape close them)
+- Command palette (Ctrl/⌘+K): search apps, projects, and actions; arrow keys and Enter; menubar search button for pointer and mobile
+- Color schemes: Teal, Midnight, Sunset, Arcade. Switch from the Appearance app, the taskbar scheme button, or the command palette. Saved in localStorage
 - Desktop icons, draggable windows, close, minimize, maximize/restore, taskbar focus and restore, active window highlight
-- Apps: `about.txt`, `now.txt`, `projects/` (five selectable case studies), `homelab/`, `contact.url` (copy email), `terminal`, About palowaOS, `trash`
+- Apps: `about.txt`, `now.txt`, `projects/` (five selectable case studies), `homelab/`, `contact.url` (copy email), `terminal`, About palowaOS, `appearance.app`, `trash`
 - Working terminal: `help`, `whoami`, `ls`, `projects`, `cat about.txt`, `cat contact.url`, `open <app>`, `date`, `echo`, `clear`, `exit`, command history, quick command buttons
 - Start menu with all apps, Restart, and Shut down (overlay with Back to desktop and Restart)
 - Responsive down to 360px: windows become full-width sheets, taskbar stays reachable, desktop icons hide on small screens

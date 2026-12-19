@@ -1,5 +1,4 @@
 import {
-  type DragEvent as ReactDragEvent,
   Fragment,
   type ReactNode,
   useEffect,
@@ -19,6 +18,7 @@ import {
   startMenuApps,
 } from "../../data/os-content";
 import AboutApp from "./apps/AboutApp";
+import AppearanceApp from "./apps/AppearanceApp";
 import BinApp from "./apps/BinApp";
 import ContactApp from "./apps/ContactApp";
 import HomelabApp from "./apps/HomelabApp";
@@ -26,10 +26,14 @@ import NowApp from "./apps/NowApp";
 import ProjectsApp from "./apps/ProjectsApp";
 import SystemApp from "./apps/SystemApp";
 import TerminalApp from "./apps/TerminalApp";
-import CommandPalette, {
-  PALETTE_DRAG_TYPE,
-  type PaletteCommand,
-} from "./CommandPalette";
+import CommandPalette, { type PaletteCommand } from "./CommandPalette";
+import {
+  colorSchemes,
+  cycleColorScheme,
+  getColorScheme,
+  setColorScheme,
+  useColorScheme,
+} from "./colorScheme";
 import OsWindow, { type WindowPosition } from "./OsWindow";
 import styles from "./PolowaOS.module.css";
 
@@ -61,6 +65,7 @@ const defaultWinClass: Record<AppId, string> = {
   contact: styles.winContact,
   terminal: styles.winTerminal,
   system: styles.winSystem,
+  appearance: styles.winAppearance,
   bin: styles.winBin,
 };
 
@@ -81,6 +86,7 @@ const paletteAppMeta: Record<AppId, string> = {
   contact: "Open a channel",
   terminal: "Commands and history",
   system: "About this desktop",
+  appearance: "Color scheme picker",
   bin: "Trash, safely empty",
 };
 
@@ -112,7 +118,8 @@ export default function PolowaOS() {
     osProjects[0]?.id ?? ""
   );
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [draggingCommand, setDraggingCommand] = useState(false);
+  const schemeId = useColorScheme();
+  const schemeInfo = getColorScheme(schemeId);
 
   const menubarRef = useRef<HTMLDivElement>(null);
   const startWrapRef = useRef<HTMLDivElement>(null);
@@ -200,10 +207,7 @@ export default function PolowaOS() {
     );
   };
 
-  const openApp = (id: AppId, position?: WindowPosition) => {
-    if (position) {
-      setPositions((prev) => ({ ...prev, [id]: position }));
-    }
+  const openApp = (id: AppId) => {
     setWindows((prev) => ({ ...prev, [id]: { open: true } }));
     setMinimized((prev) => ({ ...prev, [id]: false }));
     setOrder((prev) => [...prev.filter((x) => x !== id), id]);
@@ -284,7 +288,6 @@ export default function PolowaOS() {
     setActiveMenu(null);
     setStartOpen(false);
     setPaletteOpen(false);
-    setDraggingCommand(false);
   };
 
   const runAction = (action: string) => {
@@ -313,7 +316,6 @@ export default function PolowaOS() {
         setShutdown(true);
         setStartOpen(false);
         setPaletteOpen(false);
-        setDraggingCommand(false);
         break;
       default:
         break;
@@ -341,6 +343,8 @@ export default function PolowaOS() {
         return <TerminalApp onOpenApp={openApp} onCloseApp={closeApp} />;
       case "system":
         return <SystemApp onOpenApp={openApp} />;
+      case "appearance":
+        return <AppearanceApp />;
       case "bin":
         return <BinApp />;
       default:
@@ -359,7 +363,6 @@ export default function PolowaOS() {
         keywords: `${id} ${meta.title} ${meta.shortLabel} ${paletteAppMeta[id]}`,
         glyph: meta.glyph,
         tone: meta.tone,
-        drag: { kind: "app", id },
         run: () => openApp(id),
       };
     }),
@@ -374,11 +377,21 @@ export default function PolowaOS() {
         )} ${project.features.join(" ")}`,
         glyph: project.cover,
         tone: "coral",
-        drag: { kind: "project", id: project.id },
         run: () => {
           setSelectedProjectId(project.id);
           openApp("projects");
         },
+      })
+    ),
+    ...colorSchemes.map(
+      (scheme): PaletteCommand => ({
+        id: `action-scheme-${scheme.id}`,
+        group: "Actions",
+        label: `Color scheme: ${scheme.label}`,
+        meta: scheme.id === schemeId ? "Current scheme" : scheme.description,
+        keywords: `color scheme theme palette appearance ${scheme.label} ${scheme.description}`,
+        glyph: "CLR",
+        run: () => setColorScheme(scheme.id),
       })
     ),
     {
@@ -439,55 +452,6 @@ export default function PolowaOS() {
       },
     },
   ];
-
-  const handleDesktopDragOver = (event: ReactDragEvent<HTMLDivElement>) => {
-    if (!draggingCommand) return;
-    event.preventDefault();
-    event.dataTransfer.dropEffect = "copy";
-  };
-
-  const handleDesktopDrop = (event: ReactDragEvent<HTMLDivElement>) => {
-    if (!draggingCommand) return;
-    event.preventDefault();
-    setDraggingCommand(false);
-
-    let payload: { kind?: string; id?: string };
-    try {
-      payload = JSON.parse(event.dataTransfer.getData(PALETTE_DRAG_TYPE));
-    } catch {
-      return;
-    }
-    if (!payload || typeof payload.id !== "string") return;
-
-    let targetApp: AppId;
-    if (payload.kind === "app") {
-      if (!allIds.includes(payload.id as AppId)) return;
-      targetApp = payload.id as AppId;
-    } else if (payload.kind === "project") {
-      if (!osProjects.some((project) => project.id === payload.id)) return;
-      setSelectedProjectId(payload.id);
-      targetApp = "projects";
-    } else {
-      return;
-    }
-
-    const rect = event.currentTarget.getBoundingClientRect();
-    const meta = appMeta[targetApp];
-    const width = Math.min(meta.width, Math.max(200, rect.width - 16));
-    const maxX = Math.max(8, rect.width - width - 8);
-    const maxY = Math.max(8, rect.height - 64);
-    const x = Math.min(
-      Math.max(8, event.clientX - rect.left - width / 2),
-      maxX
-    );
-    const y = Math.min(
-      Math.max(8, event.clientY - rect.top - 24),
-      maxY
-    );
-
-    openApp(targetApp, { x, y });
-    setPaletteOpen(false);
-  };
 
   return (
     <>
@@ -591,11 +555,7 @@ export default function PolowaOS() {
         </div>
 
         <div
-          className={`${styles.desktop} ${
-            draggingCommand ? styles.desktopDrop : ""
-          }`}
-          onDragOver={handleDesktopDragOver}
-          onDrop={handleDesktopDrop}
+          className={styles.desktop}
           onPointerDown={(event) => {
             if (event.target === event.currentTarget) {
               setActiveMenu(null);
@@ -748,6 +708,26 @@ export default function PolowaOS() {
           </div>
 
           <div className={styles.taskTray}>
+            <button
+              type="button"
+              className={styles.schemeTrayBtn}
+              onClick={cycleColorScheme}
+              title={`Color scheme: ${schemeInfo.label}. Click to switch to the next scheme.`}
+              aria-label={`Color scheme: ${schemeInfo.label}. Switch to the next color scheme`}
+            >
+              <span className={styles.schemeTrayDots} aria-hidden="true">
+                {schemeInfo.swatches.slice(0, 3).map((color) => (
+                  <span
+                    key={color}
+                    className={styles.schemeTrayDot}
+                    style={{ background: color }}
+                  />
+                ))}
+              </span>
+              <span className={styles.schemeTrayLabel}>
+                {schemeInfo.label}
+              </span>
+            </button>
             <span className={styles.taskMeta}>v{osVersion}</span>
           </div>
         </div>
@@ -755,11 +735,7 @@ export default function PolowaOS() {
         {paletteOpen && !shutdown ? (
           <CommandPalette
             commands={paletteCommands}
-            onClose={() => {
-              setPaletteOpen(false);
-              setDraggingCommand(false);
-            }}
-            onDragStateChange={setDraggingCommand}
+            onClose={() => setPaletteOpen(false)}
           />
         ) : null}
 

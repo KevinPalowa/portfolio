@@ -6,6 +6,12 @@ export default class MyDocument extends Document {
       <Html lang="en" suppressHydrationWarning>
         <Head>
           <meta name="color-scheme" content="light dark" />
+          <script
+            dangerouslySetInnerHTML={{
+              __html:
+                "(function(){try{var s=localStorage.getItem('kp-os-color-scheme');if(s==='teal'||s==='midnight'||s==='sunset'||s==='arcade'){document.documentElement.dataset.osScheme=s;}}catch(e){}})();",
+            }}
+          />
           <link rel="icon" type="image/png" href="/favicon.png" />
         </Head>
         <body className="antialiased">

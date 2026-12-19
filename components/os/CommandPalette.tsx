@@ -17,17 +17,13 @@ export interface PaletteCommand {
   keywords?: string;
   glyph: string;
   tone?: IconTone;
-  drag?: { kind: "app" | "project"; id: string };
   run: () => void;
 }
 
 interface CommandPaletteProps {
   commands: PaletteCommand[];
   onClose: () => void;
-  onDragStateChange: (dragging: boolean) => void;
 }
-
-export const PALETTE_DRAG_TYPE = "application/x-palowa-command";
 
 const toneHex: Record<IconTone, string> = {
   amber: "#F2C230",
@@ -41,7 +37,6 @@ const toneHex: Record<IconTone, string> = {
 export default function CommandPalette({
   commands,
   onClose,
-  onDragStateChange,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -188,29 +183,10 @@ export default function CommandPalette({
                     className={`${styles.paletteOption} ${
                       isActive ? styles.paletteOptionActive : ""
                     }`}
-                    draggable={Boolean(command.drag)}
                     onMouseMove={() => {
                       if (!isActive) setActiveIndex(index);
                     }}
                     onClick={() => execute(command)}
-                    onDragStart={(event) => {
-                      if (!command.drag) {
-                        event.preventDefault();
-                        return;
-                      }
-                      setActiveIndex(index);
-                      event.dataTransfer.setData(
-                        PALETTE_DRAG_TYPE,
-                        JSON.stringify({
-                          kind: command.drag.kind,
-                          id: command.drag.id,
-                        })
-                      );
-                      event.dataTransfer.setData("text/plain", command.label);
-                      event.dataTransfer.effectAllowed = "copy";
-                      onDragStateChange(true);
-                    }}
-                    onDragEnd={() => onDragStateChange(false)}
                   >
                     <span
                       className={styles.paletteGlyph}
@@ -233,11 +209,6 @@ export default function CommandPalette({
                         </span>
                       ) : null}
                     </span>
-                    {command.drag ? (
-                      <span className={styles.paletteDragHint} aria-hidden="true">
-                        drag
-                      </span>
-                    ) : null}
                   </div>
                 </Fragment>
               );
@@ -255,7 +226,6 @@ export default function CommandPalette({
           <span>
             <kbd>Esc</kbd> close
           </span>
-          <span>Drag an app or project onto the desktop to open it there.</span>
         </div>
       </div>
     </div>

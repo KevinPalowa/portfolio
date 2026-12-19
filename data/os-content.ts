@@ -8,6 +8,7 @@ export type AppId =
   | "contact"
   | "terminal"
   | "system"
+  | "appearance"
   | "bin";
 
 export type IconTone = "amber" | "coral" | "mint" | "cream" | "cobalt" | "tan";
@@ -86,6 +87,15 @@ export const appMeta: Record<AppId, AppMeta> = {
     width: 360,
     defaultOpen: false,
   },
+  appearance: {
+    id: "appearance",
+    title: "appearance.app",
+    shortLabel: "appearance",
+    glyph: "CLR",
+    tone: "cobalt",
+    width: 380,
+    defaultOpen: false,
+  },
   bin: {
     id: "bin",
     title: "trash",
@@ -104,6 +114,7 @@ export const desktopIcons: AppId[] = [
   "contact",
   "terminal",
   "now",
+  "appearance",
   "bin",
 ];
 
@@ -280,5 +291,6 @@ export const startMenuApps: AppId[] = [
   "contact",
   "terminal",
   "system",
+  "appearance",
   "bin",
 ];

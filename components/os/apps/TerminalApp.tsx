@@ -34,7 +34,7 @@ function helpText() {
     "projects             list selected systems",
     "cat about.txt        print the bio",
     "cat contact.url      print contact links",
-    "open <app>           open about, now, projects, homelab, contact, terminal, system, bin",
+    "open <app>           open about, now, projects, homelab, contact, terminal, appearance, system, bin",
     "date                 print local date and time",
     "clear                clear the screen",
     "exit                 close the terminal",
@@ -107,7 +107,7 @@ export default function TerminalApp({
         break;
       case "ls":
         pushLines([
-          "about.txt   now.txt   projects/   homelab/   contact.url   terminal   trash",
+          "about.txt   now.txt   projects/   homelab/   contact.url   terminal   appearance.app   system   trash",
         ]);
         break;
       case "projects":
