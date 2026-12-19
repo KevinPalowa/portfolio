@@ -1,25 +1,137 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: "Space Grotesk", ui-sans-serif, system-ui, -apple-system,
-    BlinkMacSystemFont;
-  background-color: #f8fafc;
-  color: #0f172a;
-  transition: background-color 250ms ease, color 250ms ease;
+:root {
+  --os-desktop: #2f6f6a;
+  --os-bar: #ede6d6;
+  --os-title: #d9cfb8;
+  --os-window: #ede6d6;
+  --os-cream: #f7f1e1;
+  --os-ink: #1b1a17;
+  --os-coral: #f0642d;
+  --os-amber: #f2c230;
+  --os-mint: #7cf2b0;
+  --os-cobalt: #2b4cf2;
+  --os-pink: #e0537b;
+  --os-tan: #c9b792;
+  --os-on-accent: #1b1a17;
+  --os-on-cobalt: #ffffff;
+  --os-muted: #4f4638;
+  --os-faint: #6e6553;
+  --os-line: #b9a98c;
+  --os-line-soft: #d3c7b1;
+  --os-success: #0f6b5c;
+  --os-shadow: rgba(27, 26, 23, 0.55);
+  --os-shadow-ink: #1b1a17;
+  --os-amber-soft: rgba(242, 194, 48, 0.28);
+  --os-desktop-ink: #ffffff;
+  --os-desktop-shadow: #1b1a17;
 }
 
+:root[data-os-scheme="midnight"] {
+  --os-desktop: #0b1220;
+  --os-bar: #162033;
+  --os-title: #24314a;
+  --os-window: #162033;
+  --os-cream: #0f1a2e;
+  --os-ink: #e6edf7;
+  --os-coral: #ff6b4a;
+  --os-amber: #f7c948;
+  --os-mint: #5eead4;
+  --os-cobalt: #7aa2ff;
+  --os-pink: #f472b6;
+  --os-tan: #94a3b8;
+  --os-on-accent: #0b1220;
+  --os-on-cobalt: #081226;
+  --os-muted: #cdd8e8;
+  --os-faint: #b3c0d3;
+  --os-line: #40506b;
+  --os-line-soft: #2f3d55;
+  --os-success: #5eead4;
+  --os-shadow: rgba(0, 0, 0, 0.55);
+  --os-shadow-ink: #04070d;
+  --os-amber-soft: rgba(247, 201, 72, 0.22);
+  --os-desktop-ink: #f8fafc;
+  --os-desktop-shadow: #04070d;
+}
+
+:root[data-os-scheme="sunset"] {
+  --os-desktop: #8a3b2e;
+  --os-bar: #f3e3c3;
+  --os-title: #e5cfa8;
+  --os-window: #f3e3c3;
+  --os-cream: #fbf3df;
+  --os-ink: #2a1710;
+  --os-coral: #e04f2b;
+  --os-amber: #ffb703;
+  --os-mint: #8fd6b4;
+  --os-cobalt: #5b6ee1;
+  --os-pink: #e56b8b;
+  --os-tan: #c9a074;
+  --os-on-accent: #2a1710;
+  --os-on-cobalt: #17102b;
+  --os-muted: #5f4032;
+  --os-faint: #7d5a49;
+  --os-line: #c9a87a;
+  --os-line-soft: #dcc29a;
+  --os-success: #1f6b4a;
+  --os-shadow: rgba(42, 23, 16, 0.55);
+  --os-shadow-ink: #2a1710;
+  --os-amber-soft: rgba(255, 183, 3, 0.3);
+  --os-desktop-ink: #fff8ec;
+  --os-desktop-shadow: #3b1a10;
+}
+
+:root[data-os-scheme="arcade"] {
+  --os-desktop: #231942;
+  --os-bar: #2e254f;
+  --os-title: #3d3168;
+  --os-window: #2e254f;
+  --os-cream: #1c1635;
+  --os-ink: #f0e9ff;
+  --os-coral: #ff5c8a;
+  --os-amber: #ffd166;
+  --os-mint: #5ef2c7;
+  --os-cobalt: #7aa2ff;
+  --os-pink: #ff7ad9;
+  --os-tan: #a78bfa;
+  --os-on-accent: #1a102e;
+  --os-on-cobalt: #150d2b;
+  --os-muted: #d9d0ef;
+  --os-faint: #c2b7df;
+  --os-line: #5a4d85;
+  --os-line-soft: #44386b;
+  --os-success: #5ef2c7;
+  --os-shadow: rgba(5, 2, 15, 0.55);
+  --os-shadow-ink: #05020f;
+  --os-amber-soft: rgba(255, 209, 102, 0.22);
+  --os-desktop-ink: #fdf8ff;
+  --os-desktop-shadow: #120a24;
+}
+
+html,
+body,
 #__next {
-  min-height: 100vh;
+  height: 100%;
 }
 
-html.dark body {
-  background-color: #020617;
-  color: #f8fafc;
+body {
+  margin: 0;
+  background-color: var(--os-desktop);
+  color: var(--os-ink);
+  font-family: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
-a {
-  transition: color 150ms ease;
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}
+
+::selection {
+  background: var(--os-amber);
+  color: var(--os-ink);
 }

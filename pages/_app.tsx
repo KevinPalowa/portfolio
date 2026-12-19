@@ -1,20 +1,37 @@
-import { ThemeProvider } from "next-themes";
-import { AppProps } from "next/app";
+import type { AppProps } from "next/app";
+import {
+  IBM_Plex_Mono,
+  Instrument_Sans,
+  Pixelify_Sans,
+} from "next/font/google";
 import "../styles/globals.css";
-import "../styles/codeHighlighting.css";
 
-function MyApp({ Component, pageProps }: AppProps) {
+const pixel = Pixelify_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-pixel",
+  display: "swap",
+});
+
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-plex-mono",
+  display: "swap",
+});
+
+const instrument = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument",
+  display: "swap",
+});
+
+export default function MyApp({ Component, pageProps }: AppProps) {
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      disableTransitionOnChange
-      storageKey="kp-theme"
+    <div
+      className={`${pixel.variable} ${mono.variable} ${instrument.variable}`}
     >
       <Component {...pageProps} />
-    </ThemeProvider>
+    </div>
   );
 }
-
-export default MyApp;
