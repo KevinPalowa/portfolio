@@ -1,7 +1,9 @@
 import { SunIcon, MoonIcon } from "@heroicons/react/solid";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { motion } from "framer-motion";
+
+const subscribe = () => () => {};
 
 const variants = {
   enter: { opacity: 1, y: 0 },
@@ -10,9 +12,11 @@ const variants = {
 
 export default function ThemeToggle() {
   const { theme, resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
 
   const currentTheme =
     theme === "system" ? resolvedTheme ?? "light" : theme ?? "light";
