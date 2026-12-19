@@ -28,6 +28,18 @@
   --jr-text-muted: #4a463f;
   --jr-body: #2f2c27;
   --jr-muted: #6e6553;
+  --os-desktop: #2f6f6a;
+  --os-bar: #ede6d6;
+  --os-title: #d9cfb8;
+  --os-window: #ede6d6;
+  --os-cream: #f7f1e1;
+  --os-ink: #1b1a17;
+  --os-coral: #f0642d;
+  --os-amber: #f2c230;
+  --os-mint: #7cf2b0;
+  --os-cobalt: #2b4cf2;
+  --os-pink: #e0537b;
+  --os-tan: #c9b792;
 }
 
 body {

@@ -78,6 +78,9 @@ export default function LabPanel({ entry }: LabPanelProps) {
         <Link className={styles.hintLink} href="/journey">
           Follow a request instead
         </Link>
+        <Link className={styles.hintLink} href="/os">
+          Open palowaOS
+        </Link>
       </div>
     </aside>
   );

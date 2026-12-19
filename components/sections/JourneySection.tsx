@@ -41,9 +41,14 @@ export default function JourneySection() {
         <Link href="/" className={styles.brand}>
           Kevin Palowa
         </Link>
-        <Link href="/" className={styles.topLink}>
-          Home Lab
-        </Link>
+        <nav className={styles.topNav} aria-label="Other views">
+          <Link href="/" className={styles.topLink}>
+            Home Lab
+          </Link>
+          <Link href="/os" className={styles.topLink}>
+            palowaOS
+          </Link>
+        </nav>
       </header>
 
       <div className={styles.grid}>

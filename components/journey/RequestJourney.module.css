@@ -38,6 +38,12 @@
   text-underline-offset: 3px;
 }
 
+.topNav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .topLink:hover {
   color: var(--jr-coral-ink);
 }
