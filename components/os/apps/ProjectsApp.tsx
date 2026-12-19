@@ -1,11 +1,17 @@
-import { useState } from "react";
 import { osProjects } from "../../../data/os-content";
 import styles from "../PolowaOS.module.css";
 
 const tileColors = ["#F2C230", "#F0642D", "#7CF2B0", "#C9B792", "#E0537B"];
 
-export default function ProjectsApp() {
-  const [selectedId, setSelectedId] = useState(osProjects[0]?.id ?? "");
+interface ProjectsAppProps {
+  selectedId: string;
+  onSelect: (id: string) => void;
+}
+
+export default function ProjectsApp({
+  selectedId,
+  onSelect,
+}: ProjectsAppProps) {
   const active =
     osProjects.find((project) => project.id === selectedId) ?? osProjects[0];
 
@@ -27,7 +33,7 @@ export default function ProjectsApp() {
                 isActive ? styles.projectRowActive : ""
               }`}
               aria-pressed={isActive}
-              onClick={() => setSelectedId(project.id)}
+              onClick={() => onSelect(project.id)}
             >
               <span
                 className={styles.projectTile}

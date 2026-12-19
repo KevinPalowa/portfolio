@@ -1,4 +1,5 @@
 import {
+  type DragEvent as ReactDragEvent,
   Fragment,
   type ReactNode,
   useEffect,
@@ -13,6 +14,7 @@ import {
   type IconTone,
   osMenus,
   type MenuId,
+  osProjects,
   osVersion,
   startMenuApps,
 } from "../../data/os-content";
@@ -24,6 +26,10 @@ import NowApp from "./apps/NowApp";
 import ProjectsApp from "./apps/ProjectsApp";
 import SystemApp from "./apps/SystemApp";
 import TerminalApp from "./apps/TerminalApp";
+import CommandPalette, {
+  PALETTE_DRAG_TYPE,
+  type PaletteCommand,
+} from "./CommandPalette";
 import OsWindow, { type WindowPosition } from "./OsWindow";
 import styles from "./PolowaOS.module.css";
 
@@ -67,6 +73,17 @@ const toneClass: Record<IconTone, string> = {
   tan: styles.toneTan,
 };
 
+const paletteAppMeta: Record<AppId, string> = {
+  about: "Profile, service record, links",
+  now: "What I am working on",
+  projects: "Five selected systems",
+  homelab: "Palowa HomeServer",
+  contact: "Open a channel",
+  terminal: "Commands and history",
+  system: "About this desktop",
+  bin: "Trash, safely empty",
+};
+
 const toneHex: Record<IconTone, string> = {
   amber: "#F2C230",
   coral: "#F0642D",
@@ -91,6 +108,11 @@ export default function PolowaOS() {
   const [startOpen, setStartOpen] = useState(false);
   const [shutdown, setShutdown] = useState(false);
   const [clock, setClock] = useState("15:42");
+  const [selectedProjectId, setSelectedProjectId] = useState(
+    osProjects[0]?.id ?? ""
+  );
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [draggingCommand, setDraggingCommand] = useState(false);
 
   const menubarRef = useRef<HTMLDivElement>(null);
   const startWrapRef = useRef<HTMLDivElement>(null);
@@ -121,7 +143,7 @@ export default function PolowaOS() {
   }, []);
 
   useEffect(() => {
-    if (activeMenu === null && !startOpen) return;
+    if (activeMenu === null && !startOpen && !paletteOpen) return;
     const handlePointer = (event: MouseEvent) => {
       const target = event.target as Node;
       if (
@@ -143,6 +165,7 @@ export default function PolowaOS() {
       if (event.key === "Escape") {
         setActiveMenu(null);
         setStartOpen(false);
+        setPaletteOpen(false);
       }
     };
     document.addEventListener("mousedown", handlePointer);
@@ -151,7 +174,24 @@ export default function PolowaOS() {
       document.removeEventListener("mousedown", handlePointer);
       document.removeEventListener("keydown", handleKey);
     };
-  }, [activeMenu, startOpen]);
+  }, [activeMenu, startOpen, paletteOpen]);
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === "k"
+      ) {
+        event.preventDefault();
+        if (shutdown) return;
+        setActiveMenu(null);
+        setStartOpen(false);
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    document.addEventListener("keydown", handleShortcut);
+    return () => document.removeEventListener("keydown", handleShortcut);
+  }, [shutdown]);
 
   const focusApp = (id: AppId) => {
     setMinimized((prev) => (prev[id] ? { ...prev, [id]: false } : prev));
@@ -160,7 +200,10 @@ export default function PolowaOS() {
     );
   };
 
-  const openApp = (id: AppId) => {
+  const openApp = (id: AppId, position?: WindowPosition) => {
+    if (position) {
+      setPositions((prev) => ({ ...prev, [id]: position }));
+    }
     setWindows((prev) => ({ ...prev, [id]: { open: true } }));
     setMinimized((prev) => ({ ...prev, [id]: false }));
     setOrder((prev) => [...prev.filter((x) => x !== id), id]);
@@ -240,6 +283,8 @@ export default function PolowaOS() {
     setMaximized(null);
     setActiveMenu(null);
     setStartOpen(false);
+    setPaletteOpen(false);
+    setDraggingCommand(false);
   };
 
   const runAction = (action: string) => {
@@ -267,6 +312,8 @@ export default function PolowaOS() {
       case "shutdown":
         setShutdown(true);
         setStartOpen(false);
+        setPaletteOpen(false);
+        setDraggingCommand(false);
         break;
       default:
         break;
@@ -280,7 +327,12 @@ export default function PolowaOS() {
       case "now":
         return <NowApp />;
       case "projects":
-        return <ProjectsApp />;
+        return (
+          <ProjectsApp
+            selectedId={selectedProjectId}
+            onSelect={setSelectedProjectId}
+          />
+        );
       case "homelab":
         return <HomelabApp onOpenApp={openApp} />;
       case "contact":
@@ -294,6 +346,147 @@ export default function PolowaOS() {
       default:
         return null;
     }
+  };
+
+  const paletteCommands: PaletteCommand[] = [
+    ...allIds.map((id): PaletteCommand => {
+      const meta = appMeta[id];
+      return {
+        id: `app-${id}`,
+        group: "Apps",
+        label: meta.title,
+        meta: paletteAppMeta[id],
+        keywords: `${id} ${meta.title} ${meta.shortLabel} ${paletteAppMeta[id]}`,
+        glyph: meta.glyph,
+        tone: meta.tone,
+        drag: { kind: "app", id },
+        run: () => openApp(id),
+      };
+    }),
+    ...osProjects.map(
+      (project): PaletteCommand => ({
+        id: `project-${project.id}`,
+        group: "Projects",
+        label: project.title,
+        meta: project.technologies.slice(0, 2).join(" · "),
+        keywords: `${project.title} ${project.summary} ${project.technologies.join(
+          " "
+        )} ${project.features.join(" ")}`,
+        glyph: project.cover,
+        tone: "coral",
+        drag: { kind: "project", id: project.id },
+        run: () => {
+          setSelectedProjectId(project.id);
+          openApp("projects");
+        },
+      })
+    ),
+    {
+      id: "action-show-desktop",
+      group: "Actions",
+      label: "Show desktop",
+      meta: "Minimize all windows",
+      glyph: "DSK",
+      run: showDesktop,
+    },
+    {
+      id: "action-restore-all",
+      group: "Actions",
+      label: "Restore all windows",
+      meta: "Bring minimized windows back",
+      glyph: "ALL",
+      run: restoreAll,
+    },
+    ...(activeId
+      ? [
+          {
+            id: "action-toggle-max",
+            group: "Actions" as const,
+            label: `${
+              maximized ? "Restore" : "Maximize"
+            } active window`,
+            meta: appMeta[activeId].title,
+            glyph: "MAX",
+            run: () => toggleMax(activeId),
+          } satisfies PaletteCommand,
+        ]
+      : []),
+    {
+      id: "action-reset-layout",
+      group: "Actions",
+      label: "Reset window layout",
+      meta: "Restore default positions",
+      glyph: "LAY",
+      run: resetLayout,
+    },
+    {
+      id: "action-restart",
+      group: "Actions",
+      label: "Restart «redacted:secret-source»OS",
+      meta: "Reset windows and layout",
+      glyph: "RBT",
+      run: restart,
+    },
+    {
+      id: "action-shutdown",
+      group: "Actions",
+      label: "Shut down",
+      meta: "Show the shut down screen",
+      glyph: "OFF",
+      run: () => {
+        setPaletteOpen(false);
+        setShutdown(true);
+      },
+    },
+  ];
+
+  const handleDesktopDragOver = (event: ReactDragEvent<HTMLDivElement>) => {
+    if (!draggingCommand) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+  };
+
+  const handleDesktopDrop = (event: ReactDragEvent<HTMLDivElement>) => {
+    if (!draggingCommand) return;
+    event.preventDefault();
+    setDraggingCommand(false);
+
+    let payload: { kind?: string; id?: string };
+    try {
+      payload = JSON.parse(event.dataTransfer.getData(PALETTE_DRAG_TYPE));
+    } catch {
+      return;
+    }
+    if (!payload || typeof payload.id !== "string") return;
+
+    let targetApp: AppId;
+    if (payload.kind === "app") {
+      if (!allIds.includes(payload.id as AppId)) return;
+      targetApp = payload.id as AppId;
+    } else if (payload.kind === "project") {
+      if (!osProjects.some((project) => project.id === payload.id)) return;
+      setSelectedProjectId(payload.id);
+      targetApp = "projects";
+    } else {
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const meta = appMeta[targetApp];
+    const width = Math.min(meta.width, Math.max(200, rect.width - 16));
+    const maxX = Math.max(8, rect.width - width - 8);
+    const maxY = Math.max(8, rect.height - 64);
+    const x = Math.min(
+      Math.max(8, event.clientX - rect.left - width / 2),
+      maxX
+    );
+    const y = Math.min(
+      Math.max(8, event.clientY - rect.top - 24),
+      maxY
+    );
+
+    openApp(targetApp, { x, y });
+    setPaletteOpen(false);
   };
 
   return (
@@ -355,13 +548,54 @@ export default function PolowaOS() {
             </div>
           ))}
           <div className={styles.menubarSpacer} />
+          <button
+            type="button"
+            className={styles.paletteBtn}
+            onClick={() => {
+              setActiveMenu(null);
+              setStartOpen(false);
+              setPaletteOpen(true);
+            }}
+            aria-label="Open command palette (Ctrl K)"
+            title="Command palette (Ctrl K)"
+          >
+            <svg
+              className={styles.paletteBtnIcon}
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle
+                cx="7"
+                cy="7"
+                r="4.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              />
+              <line
+                x1="10.5"
+                y1="10.5"
+                x2="14.5"
+                y2="14.5"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="square"
+              />
+            </svg>
+            <kbd className={styles.paletteBtnKbd}>Ctrl K</kbd>
+          </button>
           <span className={styles.clock} aria-label="Local time">
             {clock}
           </span>
         </div>
 
         <div
-          className={styles.desktop}
+          className={`${styles.desktop} ${
+            draggingCommand ? styles.desktopDrop : ""
+          }`}
+          onDragOver={handleDesktopDragOver}
+          onDrop={handleDesktopDrop}
           onPointerDown={(event) => {
             if (event.target === event.currentTarget) {
               setActiveMenu(null);
@@ -517,6 +751,17 @@ export default function PolowaOS() {
             <span className={styles.taskMeta}>v{osVersion}</span>
           </div>
         </div>
+
+        {paletteOpen && !shutdown ? (
+          <CommandPalette
+            commands={paletteCommands}
+            onClose={() => {
+              setPaletteOpen(false);
+              setDraggingCommand(false);
+            }}
+            onDragStateChange={setDraggingCommand}
+          />
+        ) : null}
 
         {shutdown ? (
           <div
